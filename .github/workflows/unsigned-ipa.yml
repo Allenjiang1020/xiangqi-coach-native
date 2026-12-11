@@ -1,0 +1,31 @@
+name: Build unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Expand source
+        run: unzip -q project-payload.zip
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build IPA
+        working-directory: xiangqi-coach-native
+        run: |
+          chmod +x scripts/package-ipa.sh
+          ./scripts/package-ipa.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XiangqiCoachNative-unsigned
+          path: xiangqi-coach-native/build/ipa/XiangqiCoachNative-unsigned.ipa
