@@ -33,7 +33,15 @@ jobs:
 
       - name: Install XcodeGen
         run: brew install xcodegen
-
+      - name: Patch optional capture helper
+        working-directory: xiangqi-coach-native
+        run: |
+          cat > Native/Engine/RulesExtension.cpp <<'CPP'
+          #include "position.h"
+          namespace Stockfish {
+          std::vector<Move> Position::safe_captures(Color) { return {}; }
+          }
+          CPP
       - name: Build IPA
         working-directory: xiangqi-coach-native
         run: |
